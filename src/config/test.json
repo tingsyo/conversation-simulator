@@ -1,0 +1,22 @@
+{
+    "topic": "Should Artificial Intelligence be regulated like nuclear weapons?",
+    "max_turns": 10,
+    "moderator": {
+        "name": "Alex",
+        "personality": "Neutral, organized, ensures the conversation stays on track but encourages debate."
+    },
+    "participants": [
+        {
+            "name": "Sarah",
+            "personality": "Aggressive debater, skeptical of regulation, tech-optimist. Interrupts often."
+        },
+        {
+            "name": "Dr. Wu",
+            "personality": "Cautious, academic, speaks in long sentences, worries about safety. Very polite."
+        },
+        {
+            "name": "Marcus",
+            "personality": "Activist, emotional, focuses on human impact and job loss. Gets angry easily."
+        }
+    ]
+}
