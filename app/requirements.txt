@@ -1,0 +1,18 @@
+# --- Core Frameworks ---
+langchain>=0.1.0
+langchain-openai>=0.0.5
+openai>=1.10.0
+
+# --- Data & Configuration ---
+pydantic>=2.0.0
+pyyaml>=6.0
+tiktoken>=0.5.0
+
+# --- Web API & Server ---
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+sse-starlette>=2.0.0
+
+# --- Utilities ---
+python-dotenv>=1.0.0
+requests>=2.31.0

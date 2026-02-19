@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Conversation Simulator</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --chat-bg: #ffffff;
+            --primary: #6200ea;
+            --mod-color: #eeeeee;
+            --user-a-color: #e3f2fd;
+            --user-b-color: #e8f5e9;
+            --interruption-border: 2px solid #ff5252;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Configuration */
+        #config-panel {
+            width: 300px;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        h2 { margin-top: 0; color: #333; }
+        label { font-weight: bold; font-size: 0.9em; color: #555; }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #3700b3; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* Chat Area */
+        #chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message-header {
+            font-size: 0.8em;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .role-badge {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        /* Dynamic Styles based on Speaker */
+        .moderator {
+            align-self: center;
+            background-color: var(--mod-color);
+            border-bottom: 4px solid #bbb;
+            text-align: center;
+            width: 80%;
+        }
+
+        .participant-0 {
+            align-self: flex-start;
+            background-color: var(--user-a-color);
+            border-bottom-left-radius: 2px;
+        }
+
+        .participant-1 {
+            align-self: flex-end;
+            background-color: var(--user-b-color);
+            border-bottom-right-radius: 2px;
+        }
+
+        .interruption {
+            border: var(--interruption-border);
+        }
+        
+        .interruption::after {
+            content: "⚠️ INTERRUPTION";
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: #ff5252;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Status Bar */
+        #status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 300px;
+            right: 0;
+            background: #333;
+            color: white;
+            padding: 5px 20px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="config-panel">
+        <h2>Setup Simulation</h2>
+        
+        <div>
+            <label>Topic</label>
+            <input type="text" id="topic" value="The ethics of AI art generation">
+        </div>
+
+        <div>
+            <label>Turns</label>
+            <input type="number" id="turns" value="10" min="5" max="50">
+        </div>
+
+        <hr>
+        
+        <label>Participant 1 (Aggressive)</label>
+        <input type="text" id="p1-name" value="Sarah">
+        <input type="text" id="p1-role" value="Traditional Artist">
+        
+        <label>Participant 2 (Calm)</label>
+        <input type="text" id="p2-name" value="Marcus">
+        <input type="text" id="p2-role" value="Tech CEO">
+
+        <button id="start-btn" onclick="startSimulation()">Start Simulation</button>
+        <button id="stop-btn" onclick="stopSimulation()" disabled style="background-color: #d32f2f;">Stop</button>
+    </div>
+
+    <div id="chat-container">
+        <div class="message moderator">
+            <div class="message-header"><span>System</span></div>
+            Ready to start simulation. Configure settings on the left.
+        </div>
+    </div>
+
+    <div id="status-bar">Status: Idle</div>
+
+    <script>
+        let controller = null; // To handle aborting the fetch request
+
+        async function startSimulation() {
+            const btn = document.getElementById('start-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const chat = document.getElementById('chat-container');
+            const status = document.getElementById('status-bar');
+            
+            // Clear previous chat
+            chat.innerHTML = '';
+            
+            btn.disabled = true;
+            stopBtn.disabled = false;
+            status.textContent = "Status: Connecting...";
+
+            // Construct Configuration Payload
+            const payload = {
+                conversation: {
+                    topic: document.getElementById('topic').value,
+                    max_turns: parseInt(document.getElementById('turns').value)
+                },
+                moderator: {
+                    name: "Alex",
+                    model: "gpt-3.5-turbo",
+                    system_prompt: "You are a neutral moderator."
+                },
+                participants: [
+                    {
+                        name: document.getElementById('p1-name').value,
+                        role: document.getElementById('p1-role').value,
+                        model: "gpt-3.5-turbo",
+                        personality: { traits: "Passionate, defensive.", aggressiveness: 0.8, verbosity: 0.6 }
+                    },
+                    {
+                        name: document.getElementById('p2-name').value,
+                        role: document.getElementById('p2-role').value,
+                        model: "gpt-3.5-turbo",
+                        personality: { traits: "Analytical, calm.", aggressiveness: 0.2, verbosity: 0.8 }
+                    }
+                ]
+            };
+
+            controller = new AbortController();
+
+            try {
+                // Fetch with POST method
+                const response = await fetch('http://localhost:8000/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                status.textContent = "Status: Simulating...";
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value, { stream: true });
+                    processChunk(chunk);
+                }
+
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    addMessage("System", "Simulation stopped by user.", "moderator");
+                } else {
+                    console.error(err);
+                    addMessage("System", "Error connecting to server.", "moderator");
+                }
+            } finally {
+                btn.disabled = false;
+                stopBtn.disabled = true;
+                status.textContent = "Status: Finished";
+            }
+        }
+
+        function stopSimulation() {
+            if (controller) {
+                controller.abort();
+            }
+        }
+
+        // --- Helper to Parse SSE Format ---
+        // SSE sends data like: "data: {...json...}\n\n"
+        function processChunk(chunk) {
+            const lines = chunk.split('\n\n');
+            lines.forEach(line => {
+                if (line.startsWith('data: ')) {
+                    const jsonStr = line.replace('data: ', '').trim();
+                    if (jsonStr) {
+                        try {
+                            const data = JSON.parse(jsonStr);
+                            if (data.speaker) {
+                                addMessage(data.speaker, data.text, determineClass(data));
+                            }
+                        } catch (e) {
+                            console.warn("Failed to parse JSON", e);
+                        }
+                    }
+                }
+            });
+        }
+
+        function determineClass(data) {
+            // Map speaker names to CSS classes
+            const p1Name = document.getElementById('p1-name').value;
+            const p2Name = document.getElementById('p2-name').value;
+
+            let cssClass = "";
+            if (data.speaker === "Alex" || data.speaker === "System") cssClass = "moderator";
+            else if (data.speaker === p1Name) cssClass = "participant-0";
+            else cssClass = "participant-1";
+
+            if (data.is_interruption) cssClass += " interruption";
+            
+            return cssClass;
+        }
+
+        function addMessage(sender, text, cssClass) {
+            const chat = document.getElementById('chat-container');
+            
+            const div = document.createElement('div');
+            div.className = `message ${cssClass}`;
+            
+            div.innerHTML = `
+                <div class="message-header">
+                    ${sender}
+                    ${cssClass.includes('interruption') ? '<span class="role-badge">Interruption</span>' : ''}
+                </div>
+                ${text}
+            `;
+            
+            chat.appendChild(div);
+            // Auto scroll to bottom
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
