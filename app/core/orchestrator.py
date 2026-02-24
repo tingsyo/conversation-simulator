@@ -41,7 +41,7 @@ class AgentProfile(BaseModel):
 # --- The Orchestrator ---
 
 class Orchestrator:
-    def __init__(self, llm_client, model_name: str = "gpt-3.5-turbo"):
+    def __init__(self, llm_client, model_name: str = "gemini-2.5-flash"):
         """
         Args:
             llm_client: Wrapper for your LLM provider (e.g., OpenAI/LangChain).

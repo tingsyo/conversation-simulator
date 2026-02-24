@@ -1,17 +1,17 @@
 conversation:
   topic: "Is remote work actually productive?"
-  max_turns: 15
-  language: "English"
+  max_turns: 5
+  language: "台灣正體中文(zh_TW)"
 
 moderator:
   name: "Alex"
-  model: "gpt-4o"
+  model: "gemini-3.1-pro-preview"
   system_prompt: "You are a neutral, organized moderator. Keep the discussion focused."
 
 participants:
   - name: "Sarah"
     role: "Remote First Advocate"
-    model: "gpt-3.5-turbo"
+    model: "gemini-3.1-pro-preview"
     personality:
       traits: "Passionate about work-life balance, defensive regarding productivity metrics."
       aggressiveness: 0.7 
@@ -19,7 +19,7 @@ participants:
       
   - name: "Marcus"
     role: "Traditional CEO"
-    model: "gpt-3.5-turbo"
+    model: "gemini-3.1-pro-preview"
     personality:
       traits: "Believes in office culture, skeptical of unmonitored work, values face-to-face."
       aggressiveness: 0.4

@@ -8,7 +8,7 @@ import sys
 from .memory import MemoryStore
 from .orchestrator import Orchestrator, ConversationState, TurnType, AgentProfile
 # from .agents.base_agent import BaseAgent
-from .agents.langchain_agent import LangChainAgent
+from agents.langchain_agent import LangChainAgent
 
 # --- Logger Setup ---
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -53,8 +53,8 @@ class SimulationEngine:
         mod = LangChainAgent(
             name=mod_conf['name'],
             role="Moderator",
-            system_prompt=mod_conf['system_prompt'],
-            model_name=mod_conf.get('model', 'gpt-3.5-turbo'),
+            system_instructions=mod_conf['system_prompt'],
+            model_name=mod_conf.get('model', 'gemini-2.5-flash'),
             #model=mod_conf['model']
         )
         self.agents[mod.name] = mod
@@ -68,7 +68,7 @@ class SimulationEngine:
                 name=p_conf['name'],
                 role=p_conf['role'],
                 system_instructions=p_conf['personality']['traits'], # Note the arg name change
-                model_name=p_conf.get('model', 'gpt-3.5-turbo'),
+                model_name=p_conf.get('model', 'gemini-2.5-flash'),
                 temperature=0.7 + (p_conf['personality'].get('aggressiveness', 0) * 0.2), # Higher aggression = Higher temp
                 verbosity=p_conf['personality'].get('verbosity', 0.5)
                 #name=p_conf['name'],

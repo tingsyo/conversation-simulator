@@ -25,7 +25,7 @@ class HistorySnapshot(BaseModel):
 
 class MemoryStore:
     def __init__(self, 
-                 tokenizer_model: str = "gpt-4", 
+                 tokenizer_model: str = "gemini-2.5-flash", 
                  max_context_tokens: int = 4000, 
                  summary_threshold: int = 3000):
         """
