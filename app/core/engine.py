@@ -55,6 +55,7 @@ class SimulationEngine:
             role="Moderator",
             system_instructions=mod_conf['system_prompt'],
             model_name=mod_conf.get('model', 'gemini-2.5-flash'),
+            language=self.config['conversation']['language']
             #model=mod_conf['model']
         )
         self.agents[mod.name] = mod
@@ -70,7 +71,8 @@ class SimulationEngine:
                 system_instructions=p_conf['personality']['traits'], # Note the arg name change
                 model_name=p_conf.get('model', 'gemini-2.5-flash'),
                 temperature=0.7 + (p_conf['personality'].get('aggressiveness', 0) * 0.2), # Higher aggression = Higher temp
-                verbosity=p_conf['personality'].get('verbosity', 0.5)
+                verbosity=p_conf['personality'].get('verbosity', 0.5),
+                language=self.config['conversation']['language']
                 #name=p_conf['name'],
                 #role=p_conf['role'],
                 #system_prompt=f"You are {p_conf['name']}, a {p_conf['role']}. Personality: {p_conf['personality']['traits']}",
@@ -101,8 +103,10 @@ class SimulationEngine:
             if not self.round_robin_queue:
                 self.state = ConversationState.FREE_FLOW
         elif self.current_turn >= self.max_turns - 2:
+            logger.debug("Simulation reached max turns - 2. Starting concluding.")
             self.state = ConversationState.CONCLUDING
-        elif self.current_turn >= self.max_turns:
+        if self.current_turn >= self.max_turns:
+            logger.debug("Simulation reached max turns. Stopping.")
             self.state = ConversationState.FINISHED
             
         # Push state to Orchestrator

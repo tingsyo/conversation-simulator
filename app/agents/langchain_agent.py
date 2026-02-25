@@ -1,6 +1,6 @@
 import os
 from typing import Optional
-from langchain_openai import ChatOpenAI
+#from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate
@@ -12,7 +12,8 @@ class LangChainAgent:
                  system_instructions: str, 
                  model_name: str = "gemini-2.5-flash",
                  temperature: float = 0.7,
-                 verbosity: float = 0.5):
+                 verbosity: float = 0.5,
+                 language: str = "English"):
         """
         Args:
             name: The name of the agent (e.g., "Sarah").
@@ -25,6 +26,7 @@ class LangChainAgent:
         self.name = name
         self.role = role
         self.verbosity = verbosity
+        self.language = language
         
         # 1. Initialize the LangChain Model
         # Ensure OPENAI_API_KEY is set in your environment variables
@@ -51,6 +53,7 @@ class LangChainAgent:
             f"STYLE: {style_guide}\n"
             "BEHAVIOR: Stay in character. Do not act like an AI assistant. "
             "React to the conversation history naturally."
+            f"LANGUAGE: Respond in {language}"
         )
 
     def generate(self, context_history: str, specific_instruction: str) -> str:
@@ -80,9 +83,10 @@ class LangChainAgent:
             
             # 5. Clean Output
             # Sometimes models prepend "Sarah:" or "Me:", we want just the text.
-            content = response.content[0]['text'].strip()
+            #print(response.content)
+            content = response.content.strip()
             if content.startswith(f"{self.name}:"):
-                content = content[len(self.name)+1:]['text'].strip()
+                content = content[len(self.name)+1:].strip()
                 
             return content
 

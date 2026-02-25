@@ -5,13 +5,13 @@ conversation:
 
 moderator:
   name: "Alex"
-  model: "gemini-3.1-pro-preview"
+  model: "gemini-2.5-flash"
   system_prompt: "You are a neutral, organized moderator. Keep the discussion focused."
 
 participants:
   - name: "Sarah"
     role: "Remote First Advocate"
-    model: "gemini-3.1-pro-preview"
+    model: "gemini-2.5-flash"
     personality:
       traits: "Passionate about work-life balance, defensive regarding productivity metrics."
       aggressiveness: 0.7 
@@ -19,7 +19,7 @@ participants:
       
   - name: "Marcus"
     role: "Traditional CEO"
-    model: "gemini-3.1-pro-preview"
+    model: "gemini-2.5-flash"
     personality:
       traits: "Believes in office culture, skeptical of unmonitored work, values face-to-face."
       aggressiveness: 0.4
