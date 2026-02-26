@@ -55,7 +55,8 @@ class SimulationEngine:
             role="Moderator",
             system_instructions=mod_conf['system_prompt'],
             model_name=mod_conf.get('model', 'gemini-2.5-flash'),
-            language=self.config['conversation']['language']
+            language=self.config['conversation']['language'],
+            temperature=0.8,
             #model=mod_conf['model']
         )
         self.agents[mod.name] = mod
