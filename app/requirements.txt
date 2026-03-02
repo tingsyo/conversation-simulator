@@ -1,6 +1,7 @@
 # --- Core Frameworks ---
 langchain>=0.1.0
 langchain-google-genai
+langchain-ollama
 
 # --- Data & Configuration ---
 pydantic>=2.0.0

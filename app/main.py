@@ -89,7 +89,7 @@ def main():
     # 5. Save Final Artifacts
     output_file = os.path.join(
         args.output, 
-        f"conversation_{int(time.time())}.json"
+        f"conversation_{int(time.strftime("%Y%m%d_%H%M%S", time.gmtime()))}.json"
     )
     engine.memory.save_to_disk(output_file, config['conversation']['topic'])
     logger.info(f"Simulation finished successfully. Log saved to {output_file}")

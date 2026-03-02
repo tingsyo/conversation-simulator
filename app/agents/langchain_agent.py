@@ -27,6 +27,7 @@ class LangChainAgent:
         self.role = role
         self.verbosity = verbosity
         self.language = language
+        self.model_name = model_name
         
         # 1. Initialize the LangChain Model
         # Ensure OPENAI_API_KEY is set in your environment variables
@@ -84,7 +85,10 @@ class LangChainAgent:
             # 5. Clean Output
             # Sometimes models prepend "Sarah:" or "Me:", we want just the text.
             #print(response.content)
-            content = response.content.strip()
+            if self.model_name.startswith('gemini-3'):
+                content = response.content[0]['text'].strip()
+            else:
+                content = response.content.strip()
             if content.startswith(f"{self.name}:"):
                 content = content[len(self.name)+1:].strip()
                 

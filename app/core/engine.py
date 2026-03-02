@@ -103,12 +103,12 @@ class SimulationEngine:
         elif self.state == ConversationState.ROUND_ROBIN:
             if not self.round_robin_queue:
                 self.state = ConversationState.FREE_FLOW
-        elif self.current_turn >= self.max_turns - 2:
-            logger.debug("Simulation reached max turns - 2. Starting concluding.")
-            self.state = ConversationState.CONCLUDING
-        if self.current_turn >= self.max_turns:
+        elif self.current_turn == self.max_turns:
             logger.debug("Simulation reached max turns. Stopping.")
             self.state = ConversationState.FINISHED
+        elif self.current_turn >= self.max_turns - 1:
+            logger.debug("Simulation reached max turns - 1. Starting concluding.")
+            self.state = ConversationState.CONCLUDING
             
         # Push state to Orchestrator
         self.orchestrator.current_state = self.state
