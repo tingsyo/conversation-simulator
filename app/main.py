@@ -92,6 +92,7 @@ def main():
         f"conversation_{int(time.strftime("%Y%m%d_%H%M%S", time.gmtime()))}.json"
     )
     engine.memory.save_to_disk(output_file, config['conversation']['topic'])
+    engine.memory.save_markdown(output_file.replace('.json', '.md'), config['conversation']['topic'])
     logger.info(f"Simulation finished successfully. Log saved to {output_file}")
 
 if __name__ == "__main__":

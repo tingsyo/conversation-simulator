@@ -180,3 +180,25 @@ class MemoryStore:
         }
         with open(filepath, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, default=str)
+
+    def save_markdown(self, filepath: str, topic: str):
+        """Exports the full history to Markdown."""
+        import pandas as pd
+        full_transcript = [m.dict() for m in self.full_history]
+        conv = pd.DataFrame(full_transcript).loc[:,['sender_name','content']]
+        # Compose the markdown
+        md = ''
+        md+='# Topic\n\n'
+        md+=topic
+        md+='\n\n\n\n## Transcript\n\n'
+        for idx, row in conv.iterrows():
+            md+='**'+row['sender_name']+'**: '
+            md+=row['content']
+            md+='\n\n\n'
+        # Word count
+        wc_list = [len(sentence) for sentence in conv['content']]
+        wc = sum(wc_list)
+        md+='\n\n\n\n### Word Counts: '+ str(wc) +'\n\n'
+        # Write to file
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(md)
