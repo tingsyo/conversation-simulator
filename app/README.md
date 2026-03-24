@@ -2,9 +2,9 @@
 
 ## Architecture Design
 
-This is a sophisticated design challenge. The complexity here lies not just in chaining LLM calls, but in the **control flow**—specifically, how to manage the transition from "turn-taking" to "chaotic interruption" while keeping the narrative coherent and within token limits.
+We aim to design a system to simulate interpersonal conversation on a specific topic using LLMs. The complexity here lies not just in chaining LLM calls, but in the **control flow**—specifically, how to manage the transition from "turn-taking" to "chaotic interruption" while keeping the narrative coherent and within token limits.
 
-Here is the clarified architecture and technical specifications for your Conversation Simulation Application.
+Here is the detailed architecture and technical specifications for this Conversation Simulation Application.
 
 ### 1. High-Level Architecture
 
@@ -19,7 +19,6 @@ The system follows a **Event-Driven / Orchestrator Pattern**. We cannot simply l
 5. **Interface Layer:**
 * **CLI:** Entry point for local execution.
 * **FastAPI:** Exposes the engine state via REST/WebSockets.
-
 
 
 ---
@@ -119,7 +118,6 @@ To satisfy Requirement #4 (Token Limits), we use a **Tiered Memory System**:
 * The `System Context` for the agents is updated to: `[Original Persona] + [Conversation Summary] + [Current Buffer]`.
 
 
-
 ---
 
 ### 4. Technical Specifications (Python)
@@ -138,7 +136,7 @@ To satisfy Requirement #4 (Token Limits), we use a **Tiered Memory System**:
   /api
     server.py        # FastAPI app
   /config
-    loader.py        # YAML parser and Pydantic models
+    *.yaml           # Configuration files
 main.py              # CLI entry point
 simulation_config.yaml
 
@@ -146,7 +144,7 @@ simulation_config.yaml
 
 #### Class Interface Design
 
-**1. `MemoryStore**`
+**1. `MemoryStore**`**
 
 ```python
 class MemoryStore:
@@ -203,28 +201,4 @@ class ConversationEngine:
 * **Command:** `python main.py --config ./scenarios/ai_ethics.yaml --output ./logs/conversation_1.json`
 * **Output:** Streams the text to the console with color-coding (e.g., Cyan for Moderator, Green for Participant A).
 
-#### FastAPI (Web Interface)
-
-Since LLM generation is slow, standard HTTP requests will time out. We should use **Server-Sent Events (SSE)** or **WebSockets**.
-
-* **Endpoint:** `POST /simulation/start`
-* Input: JSON Config.
-* Output: `simulation_id`.
-
-
-* **Endpoint:** `WebSocket /simulation/{simulation_id}/ws`
-* Pushes updates in real-time: `{"agent": "Sarah", "text": "I disagree!", "is_interruption": true}`.
-
-
-* **Endpoint:** `GET /simulation/{simulation_id}/history`
-* Returns the full JSON history.
-
-
-
-### 6. Implementation Roadmap
-
-1. **Phase 1 (Core):** Build `Agent` and `MemoryStore`. Implement a simple loop where agents speak in strict rotation.
-2. **Phase 2 (Logic):** Implement the `Orchestrator` to handle the dynamic "Free Flow" and interruption bidding.
-3. **Phase 3 (Optimization):** Add the summarization triggers to `MemoryStore` to handle long contexts.
-4. **Phase 4 (Web):** Wrap the engine in FastAPI with WebSockets.
 

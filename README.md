@@ -10,6 +10,7 @@ A system to simulate interpersonal conversation on a specific topic using LLMs
     4. When reaching the desired length (in turns, number of words, or equivalent time span), the moderator asks participants to conclude their discussion.
 - The simulation of the conversation can be accomplished with multiple calls to LLMs.
 
-
+## Working Implementation
+- A working implementation of "forum discussion simulator" is located in `app` directory.
 
 
