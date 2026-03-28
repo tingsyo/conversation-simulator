@@ -42,11 +42,16 @@ class LangChainAgent:
 
         # 2. Build the System Persona
         # We inject specific style guidelines based on 'verbosity'
-        style_guide = ""
-        if verbosity < 0.3:
+        if verbosity < 0.0:
+            style_guide = ""
+        elif verbosity < 0.3:
             style_guide = "Keep your responses sharp, concise, and under 2 sentences."
         elif verbosity > 0.8:
+            style_guide = "You are elaborate and descriptive. Give detailed responses up to 4 sentences."
+        elif verbosity > 1.0:
             style_guide = "You are elaborate and descriptive. Feel free to give long, detailed responses."
+        else:
+            style_guide = "Keep your responses sharp, concise, and under 3 sentences."
         
         self.system_prompt = (
             f"IDENTITY: You are {name}, a {role}.\n"

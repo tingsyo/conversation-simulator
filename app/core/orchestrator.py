@@ -127,7 +127,7 @@ class Orchestrator:
         
         user_prompt = f"""
         Topic Context: {context[-200:]} ...
-        Recent History: {history[-3:]}
+        Recent History: {history[-6:]}
         
         Candidates:
         {json.dumps([a.dict() for a in candidates], indent=2)}

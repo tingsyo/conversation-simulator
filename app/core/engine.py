@@ -29,14 +29,25 @@ class SimulationEngine:
         
         # 1. Initialize Components
         self.memory = MemoryStore(
-            max_context_tokens=4000, 
-            summary_threshold=3000
+            max_context_tokens=8000, 
+            summary_threshold=6000
         )
         
         # 2. Initialize Agents
         self.agents: Dict[str, LangChainAgent] = {}
         self.agent_profiles: List[AgentProfile] = []
         self._setup_agents()
+        # Summarizer Agent: make summary and perform simple monitoring
+        self.summarizer_agent = LangChainAgent(
+            name='summarizer_agent',
+            role='',
+            system_instructions='You are a helpful assistant.',
+            model_name='gemini-2.5-flash',
+            language=self.config['conversation']['language'],
+            verbosity=-1.0,
+        )
+        # Override the helper's system_prompt
+        self.summarizer_agent.system_prompt = f"You are a helpful assistant. Respond in {self.config['conversation']['language']}."
 
         # 3. Initialize Orchestrator
         # (Pass a dummy client or real one)
@@ -57,11 +68,16 @@ class SimulationEngine:
             model_name=mod_conf.get('model', 'gemini-2.5-flash'),
             language=self.config['conversation']['language'],
             temperature=0.8,
+            verbosity=1.1,
             #model=mod_conf['model']
         )
         self.agents[mod.name] = mod
         self.agent_profiles.append(AgentProfile(
-            name=mod.name, role="Moderator", aggressiveness=0.1, verbosity=0.5, id=mod.name
+            name=mod.name, 
+            role=mod.role, 
+            aggressiveness=0.1, 
+            verbosity=1.1, 
+            id=mod.name
         ))
 
         # Participants
@@ -153,7 +169,7 @@ class SimulationEngine:
         # Specific instructions based on State/TurnType
         instruction = ""
         if self.state == ConversationState.MODERATOR_INTRO:
-            instruction = f"Introduce the topic '{self.topic}'. Keep it under 50 words."
+            instruction = f"Introduce the topic '{self.topic}'. Keep it under 250 words."
         elif self.state == ConversationState.CONCLUDING:
             if current_agent.role == "Moderator":
                 instruction = "Summarize the discussion and thank everyone. End the conversation."
@@ -177,8 +193,8 @@ class SimulationEngine:
             logger.info("Memory buffer full. Triggering summarization...")
             # Ideally, fetch a 'Summarizer' agent here. For now, pseudo-code:
             text_chunk = self.memory.get_messages_to_summarize()
-            # summary = summarizer_agent.generate(text_chunk, "Summarize this")
-            summary = "[Summary of older messages]" # Mock
+            summary = self.summarizer_agent.generate(text_chunk, "Summarize this")
+            #summary = "[Summary of older messages]" # Mock
             self.memory.apply_summary(summary)
 
         return {
