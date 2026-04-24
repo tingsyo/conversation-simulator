@@ -3,6 +3,8 @@ from typing import List, Dict, Optional
 from pydantic import BaseModel
 import random
 import json
+# For helper agent
+from google import genai
 
 # --- Data Models ---
 
@@ -10,6 +12,7 @@ class ConversationState(Enum):
     """Tracks the macro-state of the simulation."""
     INITIALIZING = "init"
     MODERATOR_INTRO = "intro"
+    MODERATOR_INTERVENTION = "intervention"  # Moderator interrupts
     ROUND_ROBIN = "round_robin"  # Structured turns
     FREE_FLOW = "free_flow"      # Chaotic/Interruption phase
     CONCLUDING = "concluding"    # Moderator wrap-up
@@ -56,6 +59,7 @@ class Orchestrator:
         self.round_robin_index = 0
         self.turns_count = 0
         self.last_speaker_name = None
+        self.helper_agent = genai.Client()
 
     def determine_next_speaker(self, 
                              agents: List[AgentProfile], 
@@ -117,31 +121,53 @@ class Orchestrator:
         candidates = [a for a in agents if a.name != self.last_speaker_name]
         
         # B. Construct the 'Director Prompt'
-        system_prompt = (
-            "You are the Director of a conversation simulation. "
-            "Analyze the transcript and participant profiles. "
-            "Decide who speaks next. "
-            "High 'aggressiveness' increases chance of interruption. "
-            "Return JSON only."
-        )
-        
-        user_prompt = f"""
-        Topic Context: {context[-200:]} ...
-        Recent History: {history[-6:]}
-        
-        Candidates:
-        {json.dumps([a.dict() for a in candidates], indent=2)}
-        
-        Task: Select the most natural next speaker. 
-        If 'aggressiveness' is high and the last message was controversial, trigger an INTERRUPTION.
+        director_prompt = f"""
+            You are the Director of a conversation simulation.
+
+            Tasks:
+            - Analyze the transcript and participant profiles. 
+            - Select the most natural next speaker.
+            - Trigger an INTERRUPTION if conversation tension is high and the last message was controversial:
+                - Set speaker_name as Moderator
+                - Set turn_type as INTERRUPTION
+
+            Constrains:
+            - The output format must be a strictly valid JSON object following this schema:
+            {{
+                "speaker_name": "string",
+                "rationale": "string",
+                "turn_type": "string",
+                "confidence_score": "float"
+            }}
+
+            Data:
+        Topic Context: {context[-200:]}
+        Recent History: {history}
+        Candidates: {json.dumps([a.dict() for a in candidates])}
         """
 
-        # C. Call LLM (Pseudo-code for the API call)
-        # response = self.client.chat.completions.create(...)
-        # For demonstration, we simulate the logic:
-        
-        decision = self._simulate_llm_decision(candidates, history)
-        return decision
+        decision_config = genai.types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=NextSpeakerDecision.model_json_schema()
+        )
+
+        # C. Call LLM using gemini: genai.Client().generate_content()
+        try:
+            response = self.helper_agent.models.generate_content(
+                model="gemini-3.1-flash-lite-preview",
+                contents=director_prompt,
+                config=decision_config
+            )
+            # Parse the response
+            try:
+                decision = NextSpeakerDecision.model_validate_json(response.text)
+                return(decision)
+            except Exception as e:
+                print(f"Error in JSON.LOADS: {e}")
+                return(self._simulate_llm_decision(candidates, history))
+        except Exception as e:
+            print(f"Error in LLM Call: {e}")
+            return(self._simulate_llm_decision(candidates, history))
 
     def _simulate_llm_decision(self, candidates, history) -> NextSpeakerDecision:
         """

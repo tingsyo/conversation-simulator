@@ -9,6 +9,8 @@ from .memory import MemoryStore
 from .orchestrator import Orchestrator, ConversationState, TurnType, AgentProfile
 # from .agents.base_agent import BaseAgent
 from agents.langchain_agent import LangChainAgent
+# For summary agent
+from google import genai
 
 # --- Logger Setup ---
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -38,16 +40,7 @@ class SimulationEngine:
         self.agent_profiles: List[AgentProfile] = []
         self._setup_agents()
         # Summarizer Agent: make summary and perform simple monitoring
-        self.summarizer_agent = LangChainAgent(
-            name='summarizer_agent',
-            role='',
-            system_instructions='You are a helpful assistant.',
-            model_name='gemini-2.5-flash',
-            language=self.config['conversation']['language'],
-            verbosity=-1.0,
-        )
-        # Override the helper's system_prompt
-        self.summarizer_agent.system_prompt = f"You are a helpful assistant. Respond in {self.config['conversation']['language']}."
+        self.summarizer_agent = genai.Client()
 
         # 3. Initialize Orchestrator
         # (Pass a dummy client or real one)
@@ -69,7 +62,6 @@ class SimulationEngine:
             language=self.config['conversation']['language'],
             temperature=0.8,
             verbosity=1.1,
-            #model=mod_conf['model']
         )
         self.agents[mod.name] = mod
         self.agent_profiles.append(AgentProfile(
@@ -90,10 +82,6 @@ class SimulationEngine:
                 temperature=0.7 + (p_conf['personality'].get('aggressiveness', 0) * 0.2), # Higher aggression = Higher temp
                 verbosity=p_conf['personality'].get('verbosity', 0.5),
                 language=self.config['conversation']['language']
-                #name=p_conf['name'],
-                #role=p_conf['role'],
-                #system_prompt=f"You are {p_conf['name']}, a {p_conf['role']}. Personality: {p_conf['personality']['traits']}",
-                #model=p_conf['model']
             )
             # Set specific personality stats
             p.aggressiveness = p_conf['personality'].get('aggressiveness', 0.5)
@@ -152,7 +140,7 @@ class SimulationEngine:
             decision = self.orchestrator.determine_next_speaker(
                 agents=self.agent_profiles,
                 context_summary=self.memory.running_summary,
-                recent_history=[m.content for m in self.memory.buffer[-3:]]
+                recent_history=[m.content for m in self.memory.buffer[-6:]]
             )
             next_speaker_name = decision.speaker_name
             decision_type = decision.turn_type
@@ -193,9 +181,11 @@ class SimulationEngine:
             logger.info("Memory buffer full. Triggering summarization...")
             # Ideally, fetch a 'Summarizer' agent here. For now, pseudo-code:
             text_chunk = self.memory.get_messages_to_summarize()
-            summary = self.summarizer_agent.generate(text_chunk, "Summarize this")
-            #summary = "[Summary of older messages]" # Mock
-            self.memory.apply_summary(summary)
+            summary = self.summarizer_agent.models.generate_content(
+                model="gemini-3.1-flash-lite-preview",
+                contents=f"Summarize this: {text_chunk}. \n\nRespond in {self.config['conversation']['language']}."
+            )
+            self.memory.apply_summary(summary.text)
 
         return {
             "turn": self.current_turn,

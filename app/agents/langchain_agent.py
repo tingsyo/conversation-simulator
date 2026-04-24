@@ -10,7 +10,7 @@ class LangChainAgent:
                  name: str, 
                  role: str, 
                  system_instructions: str, 
-                 model_name: str = "gemini-2.5-flash",
+                 model_name: str = "gemini-3.1-flash-lite-preview",
                  temperature: float = 0.7,
                  verbosity: float = 0.5,
                  language: str = "English"):
@@ -54,11 +54,11 @@ class LangChainAgent:
             style_guide = "Keep your responses sharp, concise, and under 3 sentences."
         
         self.system_prompt = (
-            f"IDENTITY: You are {name}, a {role}.\n"
+            f"IDENTITY: You are {name}. In this discussion you are {role}.\n"
             f"PERSONALITY: {system_instructions}\n"
             f"STYLE: {style_guide}\n"
             "BEHAVIOR: Stay in character. Do not act like an AI assistant. "
-            "React to the conversation history naturally."
+            "React to the conversation history naturally. Use vacaburary that teenagers would use."
             f"LANGUAGE: Respond in {language}"
         )
 
