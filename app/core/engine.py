@@ -146,7 +146,10 @@ class SimulationEngine:
             decision_type = decision.turn_type
             rationale = decision.rationale
 
-        current_agent = self.agents[next_speaker_name]
+        if next_speaker_name=="Moderator":
+            current_agent = self.agents[self.config['moderator']['name']]
+        else:
+            current_agent = self.agents[next_speaker_name]
         logger.info(f"Turn {self.current_turn}: {next_speaker_name} ({self.state.name}) - {rationale}")
 
         # --- 2. Construct Prompt ---
